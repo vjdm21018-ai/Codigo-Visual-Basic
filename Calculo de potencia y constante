@@ -1,0 +1,181 @@
+Public Class Form2
+    Dim pe, ps, ca, cons, pot, potconvertida As Double
+
+    Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
+        Me.Close()
+    End Sub
+    Private Sub Key6(sender As Object, e As KeyPressEventArgs)
+        e.Handled = True
+    End Sub
+    Private Sub Key3(sender As Object, e As KeyPressEventArgs) Handles TextCaudal.KeyPress
+        e.Handled = Not IsNumeric(e.KeyChar) And Not e.KeyChar = "." And Not Char.IsControl(e.KeyChar)
+    End Sub
+    Private Sub Key1(sender As Object, e As KeyPressEventArgs) Handles TextLey.KeyPress
+        e.Handled = Not IsNumeric(e.KeyChar) And Not e.KeyChar = "." And Not Char.IsControl(e.KeyChar)
+    End Sub
+    Private Sub Key2(sender As Object, e As KeyPressEventArgs) Handles TextPI.KeyPress
+        e.Handled = Not IsNumeric(e.KeyChar) And Not e.KeyChar = "." And Not Char.IsControl(e.KeyChar)
+    End Sub
+    Private Sub Key4(sender As Object, e As KeyPressEventArgs) Handles TextPF.KeyPress
+        e.Handled = Not IsNumeric(e.KeyChar) And Not e.KeyChar = "." And Not Char.IsControl(e.KeyChar)
+    End Sub
+    Private Sub Key5(sender As Object, e As KeyPressEventArgs) Handles TextPotencia.KeyPress, TextCaudal.KeyPress
+        e.Handled = Not IsNumeric(e.KeyChar) And Not e.KeyChar = "." And Not Char.IsControl(e.KeyChar)
+    End Sub
+    Private Sub ComboParametro_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ComboParametro.SelectedIndexChanged
+        If ComboParametro.Text = "Potencia" Then
+            Label7.Visible = True
+            Label10.Visible = False
+            Label8.Visible = False
+            Label6.Visible = True
+            TextLey.Visible = True
+            TextPotencia.Visible = False
+            ComboUP.Visible = False
+            ComboUL.Visible = True
+            ComboURP.Visible = True
+            ComboURL.Visible = False
+            TextPotencia.Text = ""
+        ElseIf ComboParametro.Text = "Constante" Then
+            Label7.Visible = False
+            Label10.Visible = True
+            Label8.Visible = True
+            Label6.Visible = False
+            TextPotencia.Visible = True
+            TextLey.Visible = False
+            ComboUP.Visible = True
+            ComboUL.Visible = False
+            ComboURP.Visible = False
+            ComboURL.Visible = True
+            TextLey.Text = ""
+        End If
+    End Sub
+    Private Sub Form2_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        ComboUPI.SelectedItem = "cm"
+        ComboUPF.SelectedItem = "mm"
+        ComboUC.SelectedItem = "ton/h"
+        ComboUL.SelectedItem = "kWh/ton"
+        ComboLeyes.SelectedItem = "Ley de Bond"
+        ComboParametro.SelectedItem = "Potencia"
+        ComboURP.SelectedItem = "kW"
+        ComboUP.SelectedItem = "kW"
+        ComboURL.SelectedItem = "kWh/ton"
+        Label7.Visible = True
+        Label10.Visible = False
+        Label8.Visible = False
+        Label6.Visible = True
+    End Sub
+    Private Sub Calcular_Click(sender As Object, e As EventArgs) Handles Calcular.Click
+        If TextPI.Text = "" Then
+            MsgBox("Digite el tamaño de partícula inical")
+        ElseIf TextPF.Text = "" Then
+            MsgBox("Digite el tamaño de partícula final")
+        ElseIf TextCaudal.Text = "" Then
+            MsgBox("Digite el caudal másico")
+        ElseIf TextLey.Text = "" And TextLey.Visible = True Then
+            MsgBox("Digite la ley")
+        ElseIf TextPotencia.Text = "" And TextPotencia.Visible = True Then
+            MsgBox("Digite la potencia")
+        End If
+        If TextPI.Text <> "" Then
+            If ComboUPI.Text = "µm" Then
+                pe = TextPI.Text
+            ElseIf ComboUPI.Text = "mm" Then
+                pe = TextPI.Text * 1000
+            ElseIf ComboUPI.Text = "cm" Then
+                pe = TextPI.Text * 10000
+            ElseIf ComboUPI.Text = "in" Then
+                pe = TextPI.Text * 25400
+            ElseIf ComboUPI.Text = "ft" Then
+                pe = TextPI.Text * 304800
+            ElseIf ComboUPI.Text = "yd" Then
+                pe = TextPI.Text * 914400
+            End If
+        End If
+        If TextPF.Text <> "" Then
+            If ComboUPF.Text = "µm" Then
+                ps = TextPF.Text
+            ElseIf ComboUPF.Text = "mm" Then
+                ps = TextPF.Text * 1000
+            ElseIf ComboUPF.Text = "cm" Then
+                ps = TextPF.Text * 10000
+            ElseIf ComboUPF.Text = "in" Then
+                ps = TextPF.Text * 25400
+            ElseIf ComboUPF.Text = "ft" Then
+                ps = TextPF.Text * 304800
+            ElseIf ComboUPF.Text = "yd" Then
+                ps = TextPF.Text * 914400
+            End If
+        End If
+        If TextCaudal.Text <> "" Then
+            If ComboUC.Text = "ton/h" Then
+                ca = TextCaudal.Text
+            ElseIf ComboUC.Text = "kg/min" Then
+                ca = TextCaudal.Text * 0.06
+            ElseIf ComboUC.Text = "g/s" Then
+                ca = TextCaudal.Text * 0.0036
+            ElseIf ComboUC.Text = "lb/min" Then
+                ca = TextCaudal.Text * 0.02721552
+            End If
+        End If
+        If TextPotencia.Text <> "" Then
+            If ComboUP.Text = "W" Then
+                pot = TextPotencia.Text / 1000
+            ElseIf ComboUP.Text = "kW" Then
+                pot = TextPotencia.Text
+            ElseIf ComboUP.Text = "HP" Then
+                pot = TextPotencia.Text * 0.7457
+            End If
+        End If
+        If ComboLeyes.Text = "kWh/ton" Then
+            cons = TextLey.Text
+        End If
+        If ComboLeyes.Text = "Ley de Bond" Then
+            If ComboParametro.Text = "Potencia" Then
+                pot = cons * 10 * ca * ((1 / Math.Sqrt(ps)) - (1 / Math.Sqrt(pe)))
+            ElseIf ComboParametro.Text = "Constante" Then
+                cons = (pot / ca) * 10 * ((1 / Math.Sqrt(ps)) - (1 / Math.Sqrt(pe))) ^ -1
+            End If
+        ElseIf ComboLeyes.Text = "Ley de Kick" Then
+            If ComboParametro.Text = "Potencia" Then
+                pot = cons * ca * Math.Log10(pe / ps)
+            ElseIf ComboParametro.Text = "Constante" Then
+                cons = (pot / ca) * Math.Log10(pe / ps) ^ -1
+            End If
+        ElseIf ComboLeyes.Text = "Ley de Rittinger" Then
+            If ComboParametro.Text = "Potencia" Then
+                pot = ca * cons * ((1 / ps) - (1 / pe))
+            ElseIf ComboParametro.Text = "Constante" Then
+                cons = (pot / ca) * ((1 / ps) - (1 / pe)) ^ -1
+            End If
+        End If
+        If ComboURP.Visible = True Then
+            If ComboURP.Text = "W" Then
+                potconvertida = pot / 1000
+            ElseIf ComboURP.Text = "kW" Then
+                potconvertida = pot
+            ElseIf ComboURP.Text = "HP" Then
+                potconvertida = pot * 0.7457
+            End If
+        End If
+        If TextLey.Text <> "" Then
+            Label9.Text = potconvertida.ToString("F7")
+        Else
+            Label9.Text = "0.0000000"
+        End If
+    End Sub
+
+    Private Sub ComboURP_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ComboURP.SelectedIndexChanged
+        If ComboURP.Text = "W" Then
+            potconvertida = pot / 1000
+        ElseIf ComboURP.Text = "kW" Then
+            potconvertida = pot
+        ElseIf ComboURP.Text = "HP" Then
+            potconvertida = pot * 0.7457
+        End If
+        Label9.Text = potconvertida.ToString("F7")
+    End Sub
+
+    Private Sub ComboURL_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ComboURL.SelectedIndexChanged
+        Label9.Text = cons.ToString("F7")
+    End Sub
+End Class
